@@ -1,0 +1,21 @@
+# Build directories
+out/
+build/
+
+# Visual Studio
+.vs/
+*.user
+*.vcxproj*
+CMakeSettings.json
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+
+# Compiled binaries
+*.exe
+*.dll
+*.pdb
+
+# OS
+.DS_Store
