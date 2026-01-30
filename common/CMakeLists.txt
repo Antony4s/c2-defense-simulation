@@ -1,6 +1,6 @@
 add_library(common STATIC
     TcpSocket.cpp
-)
+ "UnitState.h" "Protocol.cpp")
 
 target_include_directories(common PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}

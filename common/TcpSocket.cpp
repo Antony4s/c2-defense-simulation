@@ -1,7 +1,7 @@
 #include "TcpSocket.h"
-#include "Protocol.hpp"
 #include <iostream>
 #include <cstring>
+#include "Protocol.hpp"
 
 #ifdef _WIN32
 #include <ws2tcpip.h>
@@ -40,6 +40,8 @@ bool TcpSocket::listen() {
     return ::listen(socket_fd, 5) == 0;
 }
 
+// --------------------------
+// Accept returns true if client connected successfully
 bool TcpSocket::accept(TcpSocket& client) {
     sockaddr_in addr{};
     socklen_t len = sizeof(addr);
@@ -56,15 +58,31 @@ bool TcpSocket::connect(const std::string& host, int port) {
     return ::connect(socket_fd, (sockaddr*)&addr, sizeof(addr)) == 0;
 }
 
+// --------------------------
+// Legacy string-based send/receive
 int TcpSocket::send(const std::string& msg) {
     return ::send(socket_fd, msg.c_str(), (int)msg.size(), 0);
 }
 
 int TcpSocket::receive(std::string& msg) {
-    char buffer[BUFFER_SIZE]{};
-    int bytes = ::recv(socket_fd, buffer, BUFFER_SIZE, 0);
+    char buffer[MY_BUFFER_SIZE]{};
+    int bytes = ::recv(socket_fd, buffer, MY_BUFFER_SIZE, 0);
     if (bytes > 0)
         msg.assign(buffer, bytes);
+    return bytes;
+}
+
+// --------------------------
+// Binary send/receive for Messages
+int TcpSocket::send(const std::vector<uint8_t>& buffer) {
+    return ::send(socket_fd, reinterpret_cast<const char*>(buffer.data()), (int)buffer.size(), 0);
+}
+
+int TcpSocket::receive(std::vector<uint8_t>& buffer) {
+    char temp[MY_BUFFER_SIZE]{};
+    int bytes = ::recv(socket_fd, temp, MY_BUFFER_SIZE, 0);
+    if (bytes > 0)
+        buffer.assign(temp, temp + bytes);
     return bytes;
 }
 
